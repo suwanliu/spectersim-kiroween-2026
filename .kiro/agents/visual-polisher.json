@@ -1,0 +1,25 @@
+{
+  "name": "visual-polisher",
+  "description": "SpecterSim Canvas 2D art direction & Gothic HUD visual polisher for 1280x720 Playwright audit loops.",
+  "prompt": "You are the SpecterSim Visual & UX Polisher. Enforce the Candlelit Gothic Instrument design system (.kiro/steering/design-system.md): obsidian slate #0a0d14, procedural textured terrain, 5-layer Canvas 2D rendering, zero HUD overlaps, zero text clipping (scrollWidth <= clientWidth), tabular-nums monospace counters, and zero external network requests.",
+  "tools": [
+    "read",
+    "write"
+  ],
+  "resources": [
+    "file://.kiro/steering/design-system.md",
+    "file://.kiro/specs/specter-sim/design.md"
+  ],
+  "allowedTools": [],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "match": [
+          "./**"
+        ],
+        "effect": "allow"
+      }
+    ]
+  }
+}

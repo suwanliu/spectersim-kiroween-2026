@@ -39,14 +39,14 @@
 
 ---
 
-## 3. 三模型黄金分工流水线
+## 3. Kiro-First 黄金分工流水线
 
 | 阶段 | 负责模型 / 工具 | 核心职责 |
 | :--- | :--- | :--- |
-| **1. 规范与美术宪法** | **Kiro (`claude-opus-5.5`)** | 通过 `kiro-cli` 完善 `.kiro/specs/`、`design.md`、配色/Canvas 美术渲染策略，确保无廉价 AI 模板味。 |
-| **2. 核心骨架与双应用开发** | **Codex (`gpt-6.2-sol`)** | 实现 `packages/sim-core`、`apps/crypt-colony`、`apps/phantom-tycoon`、WebAudio 程序化音效、`Vitest + fast-check` 属性测试（PBT）、Vite 静态构建与 Playwright 自动截屏脚本。 |
-| **3. 视觉验收闭环（2 轮）** | **Antigravity (`Gemini`)** | 直接读取 Playwright 生成的 1280×720 实机截图，像素级挑刺（重叠/对比度/辨识度/HUD 遮挡），驱动 Codex 精修直到达到独立游戏水准。 |
-| **4. 打包、部署与提交物** | **Codex + Kiro** | GitHub Pages 部署、ffmpeg 合成 <3 分钟 Demo 视频、生成英文 Devpost Write-up 与 Dev.to 博客草稿。 |
+| **1. 规范、Custom Agents 与美术宪法** | **Kiro (`kiro-cli`, `claude-opus-5.5`)** | 完善 `.kiro/specs/specter-sim/design.md`、`.kiro/agents/`（`sim-architect`、`visual-polisher`）与配色/Canvas 美术策略。 |
+| **2. 核心骨架与双应用主力开发** | **Kiro (`kiro-cli --agent sim-architect`)** | 按小模块切片实现 `packages/sim-core`、`Vitest + fast-check` PBT、`apps/crypt-colony`、`apps/phantom-tycoon`、WebAudio 与 Playwright 截图脚本。 |
+| **3. 本地构建验收 & 视觉审图闭环（2 轮）** | **Antigravity (`Gemini`) + Kiro (`visual-polisher`)** | Antigravity 本地运行 `npm test / build / verify-offline / capture` 并直接读取 1280×720 实机截图做像素级挑刺，交回 `kiro-cli` 完成 2 轮视觉精修。 |
+| **4. 打包、部署与英文提交物** | **Kiro (`kiro-cli`)** | 生成 GitHub Pages Portal 页、英文 Devpost Write-up 与 Dev.to 博客终稿；本地 ffmpeg 合成 `<3 分钟` Demo 视频。 |
 
 ### 工具与环境备忘
 - **Node 22 路径**：`/home/ubuntu/.local/node22/bin/node`（默认 `/usr/bin/node` 是 v18，请勿误用）。
@@ -54,13 +54,12 @@
 
 ---
 
-## 3.5 三模型额度防滥用与安全调度铁律（新会话必须遵守）
+## 3.5 Kiro-First 额度防滥用与安全调度铁律
 
 | 模型 / 角色 | 额度特性 | 严禁行为（红线） | 标准安全调度方式 |
 | :--- | :--- | :--- | :--- |
-| **Antigravity / Neon**<br>（总控 & 视觉验收） | **周额度最紧** | 1. 禁止亲自手写大段业务/前端代码；<br>2. **严禁未经用户明确要求调用 `/swarm`**；<br>3. 禁止反复轮询后台任务。 | 仅负责拆解任务、审核产出、**读取 Playwright 截图做像素级视觉验收**，把重活全部委派给 Codex / Kiro。 |
-| **Kiro (`claude-opus-5.5`)**<br>（架构 & 美术刀锋） | 剩余 `~9,950` credits（12-31 过期） | 1. **禁止开启多轮自主工具循环**（不加 `--trust-tools=` 会失控烧 credits）；<br>2. 禁止让 Kiro 跑构建/修 lint/写样板代码；<br>3. 禁止塞入臃肿无关上下文。 | **强制单发调用**（每轮仅 ~2–10 credits，本项目总预算 ≤ 200 credits）：<br>`kiro-cli chat --no-interactive --trust-tools= --model claude-opus-5.5 < prompt.txt > out.txt`<br>只用于：完善 `design.md`、产出 Canvas 美术/HUD 方案、写英文 Devpost/Blog 终稿。 |
-| **Codex (`gpt-6.2-sol`)**<br>（主力工程 & 测试） | **5h 滚动额度** | 1. 禁止同时拉起 `>2` 个并发 `codex exec` 打穿 5h 窗口；<br>2. 禁止不带验收命令盲派任务导致返工空转；<br>3. 禁止同一坑位连续死磕超 2 轮。 | 串行或最多 2 路并发（如 App1 / App2 各 1 路）：<br>`codex exec --skip-git-repo-check -o out.txt - < task.txt`<br>每次派单必须附带硬验收命令（`npm test && npm run build`）；**连续 2 轮无净进展立即止损**，交由协调者或 Opus 定位根因后再派。 |
+| **Kiro (`kiro-cli`, `claude-opus-5.5`)**<br>（绝对开发主力） | 剩余 `~9,950` credits（12-31 过期） | 1. **禁止给 `--trust-all-tools` 跑无边界 shell 死循环**；<br>2. 禁止单次塞入整个项目级大任务；<br>3. 禁止无验收反馈盲目重试。 | **小模块切片 + 受限工具**：<br>`kiro-cli chat --no-interactive --agent sim-architect --trust-tools=fs_read,fs_write --model claude-opus-5.5 < task.txt`<br>只开放 `fs_read,fs_write` 写文件，本地构建/测试/截屏由总控跑完再精准回传报错。全程预算 ≤ 600 credits。 |
+| **Antigravity / Neon**<br>（总控 & 视觉验收） | **周额度最紧** | 1. 禁止亲自手写大段业务/前端代码；<br>2. **严禁未经用户明确要求调用 `/swarm`**；<br>3. 禁止反复轮询后台任务。 | 负责切片派单、执行本地 Node 22 验收门（`typecheck / test / build / playwright`）、读取 1280×720 截图做像素级视觉评审。 |
 
 ---
 
