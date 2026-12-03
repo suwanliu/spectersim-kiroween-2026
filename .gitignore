@@ -4,4 +4,5 @@ dist/
 *.log
 .env
 .env.local
+demo/
 # IMPORTANT: Do NOT ignore .kiro/ (required by Kiroween 2026 rules)
