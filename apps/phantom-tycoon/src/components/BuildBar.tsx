@@ -47,7 +47,7 @@ export function BuildBar({ gold, selectedAttraction, onSelectAttraction }: Build
 
               {/* Name */}
               <div
-                className="font-display text-sm text-amber-100 tracking-wide"
+                className="font-display text-sm text-amber-100 tracking-wide pr-7"
                 style={{ fontFamily: 'Georgia, "Palatino Linotype", serif' }}
               >
                 {def.name}

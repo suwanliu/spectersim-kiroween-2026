@@ -216,10 +216,11 @@ export const useTycoonStore = create<TycoonStore>((set, get) => {
         }
       }
       
-      // Update FX TTL
+      // Update FX TTL and cap to at most 4 active popups
       const updatedFx = newFx
         .map(f => ({ ...f, ttl: f.ttl - steps }))
-        .filter(f => f.ttl > 0);
+        .filter(f => f.ttl > 0)
+        .slice(0, 4);
       
       set({
         sim: nextSim,

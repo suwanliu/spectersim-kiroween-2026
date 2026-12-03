@@ -1,26 +1,26 @@
 # Implementation Tasks — SpecterSim (`Skeleton Crew`)
 
 ## Phase 1: Workspace & Core Skeleton (~1.5h)
-- [ ] Initialize independent git repo (`git init`), root `package.json` workspaces, TypeScript config, Vite + Tailwind setup.
-- [ ] Use `kiro-cli` to refine `.kiro/specs/specter-sim/design.md` from `requirements.md` and `architecture.md`.
-- [ ] Implement `packages/sim-core` (seeded RNG, grid, A\* pathfinding, resource ledger, entity FSM, save/load, tick loop).
-- [ ] Write `Vitest` + `fast-check` Property-Based Tests covering all 5 core invariants (`npm test` 100% green).
+- [x] Initialize independent git repo (`git init`), root `package.json` workspaces, TypeScript config, Vite + Tailwind setup.
+- [x] Use `kiro-cli` to refine `.kiro/specs/specter-sim/design.md` from `requirements.md` and `architecture.md`.
+- [x] Implement `packages/sim-core` (seeded RNG, grid, A\* pathfinding, resource ledger, entity FSM, save/load, tick loop).
+- [x] Write `Vitest` + `fast-check` Property-Based Tests covering all 5 core invariants (`npm test` 100% green).
 
 ## Phase 2: App 1 — Crypt Colony (~2.5h)
-- [ ] Implement Crypt Colony simulation rules on top of `sim-core` (6 buildings, 5+ named colonists, day/season/warmth loop).
-- [ ] Build layered Canvas 2D renderer (terrain, shadows, multi-part buildings, colonists with work animations, day/season lighting, particles).
-- [ ] Build Gothic HUD (top resource bar, day/season indicator, interactive build menu overlay, colonist inspector, WebAudio SFX).
-- [ ] Verify offline static build (`dist/`) and keyboard/mouse controls.
+- [x] Implement Crypt Colony simulation rules on top of `sim-core` (6 buildings, 5+ named colonists, day/season/warmth loop).
+- [x] Build layered Canvas 2D renderer (terrain, shadows, multi-part buildings, colonists with work animations, day/season lighting, particles).
+- [x] Build Gothic HUD (top resource bar, day/season indicator, interactive build menu overlay, colonist inspector, WebAudio SFX).
+- [x] Verify offline static build (`dist/`) and keyboard/mouse controls.
 
 ## Phase 3: App 2 — Phantom Tycoon (~2.5h)
-- [ ] Implement Phantom Tycoon simulation rules on top of `sim-core` (4+ attractions with costs/upkeep, guests, named staff, daily P&L ledger).
-- [ ] Build Title Screen, buildable slot plot Canvas renderer, Customer/Staff roster view, and Profit & Loss statement modal with sparkline.
-- [ ] Verify offline static build (`dist/`) and keyboard/mouse controls.
+- [x] Implement Phantom Tycoon simulation rules on top of `sim-core` (4+ attractions with costs/upkeep, guests, named staff, daily P&L ledger).
+- [x] Build Title Screen, buildable slot plot Canvas renderer, Customer/Staff roster view, and Profit & Loss statement modal with sparkline.
+- [x] Verify offline static build (`dist/`) and keyboard/mouse controls.
 
 ## Phase 4: Playwright Visual Loop & Polish (~1.5h)
-- [ ] Write `scripts/capture-screenshots.mjs` + `scripts/verify-offline.mjs` (1280×720 real gameplay screenshots + 0 external request audit).
-- [ ] Run Visual Audit Round 1 (Gemini/Opus inspect all screenshots → fix clipping, contrast, visual clarity).
-- [ ] Run Visual Audit Round 2 and lock final `screenshots/` for both games.
+- [x] Write `scripts/capture-screenshots.mjs` + `scripts/verify-offline.mjs` (1280×720 real gameplay screenshots + 0 external request audit).
+- [x] Run Visual Audit Round 1 (Gemini/Opus inspect all screenshots → fix clipping, contrast, visual clarity).
+- [x] Run Visual Audit Round 2 and lock final `screenshots/` for both games.
 
 ## Phase 5: Optional make.fun Submissions (Before 12-04 02:00 / 04:00 / 12:00 UTC)
 - [ ] (If Solana USDC ready) Package & submit `crypt-colony` to `best-colony-sim-game-20261203-0200`.

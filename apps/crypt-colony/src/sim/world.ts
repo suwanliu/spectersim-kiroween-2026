@@ -337,7 +337,7 @@ export function createDemoColony(): ColonyState {
     }
   }
 
-  const ledger = createLedger({ timber: 120, stone: 85, ecto: 45, rations: 90 });
+  const ledger = createLedger({ timber: 120, stone: 85, ecto: 35, rations: 90 });
 
   let nextId = 1;
   const structures: ColonyStructure[] = [];

@@ -95,7 +95,7 @@ export function TopBar() {
             <circle cx="7" cy="7" r="2.5" fill="#38f2d8" opacity="0.8" />
           </svg>
           <span className="font-mono tabular-nums text-xs text-[#38f2d8]">
-            {ledger.balances.ectoplasm ?? 0}
+            {ledger.balances.ecto ?? 0}
           </span>
           <span className="font-mono tabular-nums text-[10px] text-emerald-400">
             {ectoDelta}
@@ -126,7 +126,7 @@ export function TopBar() {
             />
           </svg>
           <span className="font-mono tabular-nums text-xs" style={{ color: warmthColor }}>
-            {warmth}%
+            {Math.round(warmth)}%
           </span>
         </div>
       </div>
@@ -163,7 +163,10 @@ export function TopBar() {
             }`}
             title="Pause (Space)"
           >
-            ⏸
+            <svg width="12" height="12" viewBox="0 0 12 12" className="inline-block">
+              <rect x="2" y="2" width="3" height="8" fill="currentColor" />
+              <rect x="7" y="2" width="3" height="8" fill="currentColor" />
+            </svg>
           </button>
           <button
             onClick={() => setSpeed(1)}
@@ -228,7 +231,18 @@ export function TopBar() {
           className="px-2 py-1 text-xs rounded bg-[#0a0d14]/60 border border-white/10 text-amber-100/60 hover:text-amber-100 hover:bg-white/5 transition-colors"
           title="Toggle Mute (M)"
         >
-          {muted ? '🔇' : '🔊'}
+          {muted ? (
+            <svg width="14" height="14" viewBox="0 0 14 14" className="inline-block">
+              <path d="M4 5 L7 5 L10 2 L10 12 L7 9 L4 9 Z" fill="currentColor" />
+              <line x1="11" y1="5" x2="13" y2="9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <line x1="13" y1="5" x2="11" y2="9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          ) : (
+            <svg width="14" height="14" viewBox="0 0 14 14" className="inline-block">
+              <path d="M4 5 L7 5 L10 2 L10 12 L7 9 L4 9 Z" fill="currentColor" />
+              <path d="M11 5 Q13 7 11 9" stroke="currentColor" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+            </svg>
+          )}
         </button>
       </div>
     </div>

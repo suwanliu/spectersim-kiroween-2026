@@ -33,10 +33,10 @@ export function TopBar({
   const gold = sim.ledger.balances.gold || 0;
   const guestCount = sim.world.guests.length;
   
-  // Calculate satisfaction (0-5 stars)
+  // Calculate satisfaction (0-5 stars) — convert 0-100 to 0-5 scale
   const satisfaction = sim.world.satisfaction;
-  const fullStars = Math.floor(satisfaction);
-  const hasHalfStar = satisfaction % 1 >= 0.5;
+  const starRating = Math.min(5, Math.max(0, satisfaction / 20));
+  const fullStars = Math.round(starRating);
 
   return (
     <div className="fixed top-0 inset-x-0 z-20 h-12 bg-[#0f1420]/85 backdrop-blur-md border-b border-amber-200/15 shadow-2xl flex items-center justify-between px-3 gap-2">
@@ -85,17 +85,16 @@ export function TopBar({
 
         {/* Guest Satisfaction */}
         <div className="flex items-center gap-1.5 px-3 py-1 bg-[#182033]/90 border border-white/10 rounded whitespace-nowrap">
-          <span className="text-amber-200/70 text-xs">
+          <span className="text-amber-300 text-sm">
             {Array.from({ length: fullStars }).map((_, i) => (
-              <span key={i}>★</span>
+              <span key={`full-${i}`}>★</span>
             ))}
-            {hasHalfStar && <span>⯨</span>}
-            {Array.from({ length: 5 - fullStars - (hasHalfStar ? 1 : 0) }).map((_, i) => (
-              <span key={i} className="text-white/20">☆</span>
+            {Array.from({ length: 5 - fullStars }).map((_, i) => (
+              <span key={`empty-${i}`} className="text-white/20">☆</span>
             ))}
           </span>
-          <span className="font-mono tabular-nums text-amber-200/90 text-sm">
-            {satisfaction.toFixed(1)}
+          <span className="font-mono tabular-nums text-amber-200/90 text-xs">
+            {starRating.toFixed(1)}
           </span>
         </div>
 
@@ -156,19 +155,35 @@ export function TopBar({
         {/* Save */}
         <button
           onClick={onSave}
-          className="px-3 py-1 bg-[#182033]/90 border border-white/10 hover:border-emerald-400/40 rounded text-amber-200/90 hover:text-emerald-400 text-sm transition-colors whitespace-nowrap"
+          className="px-2 py-1 bg-[#182033]/90 border border-white/10 hover:border-emerald-400/40 rounded text-amber-200/90 hover:text-emerald-400 transition-colors whitespace-nowrap"
           title="Save Game"
         >
-          💾
+          <svg width="14" height="14" viewBox="0 0 14 14" className="inline-block">
+            <rect x="2" y="1" width="10" height="12" fill="none" stroke="currentColor" strokeWidth="1.2" />
+            <rect x="2" y="1" width="10" height="4" fill="currentColor" opacity="0.3" />
+            <rect x="5" y="1" width="4" height="3" fill="#0a0d14" />
+            <rect x="4" y="8" width="6" height="4" fill="currentColor" opacity="0.5" />
+          </svg>
         </button>
 
         {/* Mute */}
         <button
           onClick={onToggleMute}
-          className="px-3 py-1 bg-[#182033]/90 border border-white/10 hover:border-amber-300/40 rounded text-amber-200/90 hover:text-amber-100 text-sm transition-colors whitespace-nowrap"
+          className="px-2 py-1 bg-[#182033]/90 border border-white/10 hover:border-amber-300/40 rounded text-amber-200/90 hover:text-amber-100 transition-colors whitespace-nowrap"
           title="Mute (M)"
         >
-          {muted ? '🔇' : '🔊'}
+          {muted ? (
+            <svg width="14" height="14" viewBox="0 0 14 14" className="inline-block">
+              <path d="M4 5 L7 5 L10 2 L10 12 L7 9 L4 9 Z" fill="currentColor" />
+              <line x1="11" y1="5" x2="13" y2="9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <line x1="13" y1="5" x2="11" y2="9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          ) : (
+            <svg width="14" height="14" viewBox="0 0 14 14" className="inline-block">
+              <path d="M4 5 L7 5 L10 2 L10 12 L7 9 L4 9 Z" fill="currentColor" />
+              <path d="M11 5 Q13 7 11 9" stroke="currentColor" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+            </svg>
+          )}
         </button>
       </div>
     </div>

@@ -45,7 +45,7 @@ export function Inspector({ sim, selectedEntity, onClose }: InspectorProps) {
         <div className="mb-3">
           <div className="flex justify-between text-xs text-amber-200/60 mb-1">
             <span>Mood</span>
-            <span className="font-mono tabular-nums">{guest.mood}</span>
+            <span className="font-mono tabular-nums">{Math.round(guest.mood)}%</span>
           </div>
           <div className="h-2 bg-black/30 border border-white/10 rounded overflow-hidden">
             <div
@@ -139,7 +139,7 @@ export function Inspector({ sim, selectedEntity, onClose }: InspectorProps) {
         <div className="mb-3">
           <div className="flex justify-between text-xs text-amber-200/60 mb-1">
             <span>Stamina</span>
-            <span className="font-mono tabular-nums">{member.stamina}%</span>
+            <span className="font-mono tabular-nums">{Math.round(member.stamina)}%</span>
           </div>
           <div className="h-2 bg-black/30 border border-white/10 rounded overflow-hidden">
             <div

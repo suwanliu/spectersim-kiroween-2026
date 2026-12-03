@@ -93,12 +93,13 @@ export const useColonyStore = create<ColonyStore>((set, get) => ({
     for (const event of events) {
       if (event.type === 'income') {
         const payload = event.payload as { key: string; amount: number };
+        // Place popups near central settlement (x: 10..24, y: 6..15)
         newFx.push({
           id: Date.now() + Math.random(),
           text: `+${payload.amount} ${payload.key}`,
           color: '#34d399',
-          x: Math.random() * 36,
-          y: Math.random() * 22,
+          x: 10 + Math.random() * 14,
+          y: 6 + Math.random() * 9,
           ttl: 60,
           maxTtl: 60,
         });
@@ -110,7 +111,10 @@ export const useColonyStore = create<ColonyStore>((set, get) => ({
       }
     }
 
-    set({ sim, fx: newFx.filter((f) => f.ttl > 0), fxTime: state.fxTime + steps });
+    // Cap FX popups to at most 4 active
+    const cappedFx = newFx.filter((f) => f.ttl > 0).slice(0, 4);
+
+    set({ sim, fx: cappedFx, fxTime: state.fxTime + steps });
   },
 
   placeBuilding: (x: number, y: number) => {
@@ -247,8 +251,10 @@ export const useColonyStore = create<ColonyStore>((set, get) => ({
     const camera = { x: 18, y: 11, zoom: 1.0 };
 
     if (scene === 'map') {
+      // Daytime scene: Day 5, tod = 0.30 (Daytime)
+      const dayTimeTick = 4 * 1200 + 360; // Day 5, tod = 360/1200 = 0.30
       set({
-        sim: demo,
+        sim: { ...demo, tick: dayTimeTick, day: 5, tod: 0.30 },
         fx,
         speed: 0,
         selectedBuild: null,
@@ -260,8 +266,10 @@ export const useColonyStore = create<ColonyStore>((set, get) => ({
         frozenFxTime: 0.5,
       });
     } else if (scene === 'build') {
+      // Daytime scene: Day 5, tod = 0.30 (Daytime)
+      const dayTimeTick = 4 * 1200 + 360;
       set({
-        sim: demo,
+        sim: { ...demo, tick: dayTimeTick, day: 5, tod: 0.30 },
         fx,
         speed: 0,
         selectedBuild: 'alchemist_lab',
@@ -273,9 +281,10 @@ export const useColonyStore = create<ColonyStore>((set, get) => ({
         frozenFxTime: 0.5,
       });
     } else if (scene === 'night') {
-      const nightDemo = { ...demo, tod: 0.85 };
+      // Night scene: Day 5, tod = 0.65 (Night - Math.floor(0.65*4)%4 = 2)
+      const nightTick = 4 * 1200 + 780; // Day 5, tod = 780/1200 = 0.65
       set({
-        sim: nightDemo,
+        sim: { ...demo, tick: nightTick, day: 5, tod: 0.65 },
         fx,
         speed: 0,
         selectedBuild: null,
@@ -287,8 +296,10 @@ export const useColonyStore = create<ColonyStore>((set, get) => ({
         frozenFxTime: 0.5,
       });
     } else if (scene === 'inspector') {
+      // Daytime scene: Day 5, tod = 0.30 (Daytime)
+      const dayTimeTick = 4 * 1200 + 360;
       set({
-        sim: demo,
+        sim: { ...demo, tick: dayTimeTick, day: 5, tod: 0.30 },
         fx,
         speed: 0,
         selectedBuild: null,

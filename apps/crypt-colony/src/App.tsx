@@ -320,7 +320,7 @@ export function App() {
     toggleMute,
   ]);
 
-  // Demo mode & capture hook
+  // Demo mode & capture hook (mount once, read fresh store state inside callbacks)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const demo = params.get('demo');
@@ -328,92 +328,53 @@ export function App() {
 
     if (demo === '1') {
       if (scene) {
-        loadDemoScene(scene as any);
+        useColonyStore.getState().loadDemoScene(scene as any);
       } else {
-        loadDemoScene('map');
+        useColonyStore.getState().loadDemoScene('map');
       }
     }
 
-    // Register capture hook
+    const renderNow = (overrideFxTime?: number) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const st = useColonyStore.getState();
+      renderColony({
+        canvas,
+        sim: st.sim,
+        fx: st.fx,
+        camera: st.camera,
+        hoverTile: st.hoverTile,
+        selectedBuild: st.selectedBuild,
+        selectedColonistId: st.selectedColonistId,
+        selectedStructureId: st.selectedStructureId,
+        fxTime: overrideFxTime ?? (st.frozenFxTime !== null ? st.frozenFxTime : st.fxTime),
+        alpha: 0,
+      });
+    };
+
     const captureReadyPromise = new Promise<void>((resolve) => {
-      if (captureReady) {
-        resolve();
-      } else {
-        captureReadyResolveRef.current = resolve;
-      }
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
     });
 
     (window as any).__SPECTER_CAPTURE__ = {
       ready: captureReadyPromise,
       setScene: async (id: string) => {
-        loadDemoScene(id as any);
-        setSpeed(0);
-        // Wait 2 RAF frames
+        useColonyStore.getState().loadDemoScene(id as any);
+        useColonyStore.getState().setSpeed(0);
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        renderNow();
       },
       advance: (ticks: number) => {
-        tick(ticks);
-        // Render immediately
-        const canvas = canvasRef.current;
-        if (canvas) {
-          const ctx = canvas.getContext('2d');
-          if (ctx) {
-            const activeFxTime = frozenFxTime !== null ? frozenFxTime : fxTime;
-            renderColony({
-              canvas,
-              sim,
-              fx,
-              camera,
-              hoverTile,
-              selectedBuild,
-              selectedColonistId,
-              selectedStructureId,
-              fxTime: activeFxTime,
-              alpha: 0,
-            });
-          }
-        }
+        useColonyStore.getState().tick(ticks);
+        renderNow();
       },
       freezeFx: (t: number) => {
-        setFrozenFxTime(t);
-        // Render immediately
-        const canvas = canvasRef.current;
-        if (canvas) {
-          const ctx = canvas.getContext('2d');
-          if (ctx) {
-            renderColony({
-              canvas,
-              sim,
-              fx,
-              camera,
-              hoverTile,
-              selectedBuild,
-              selectedColonistId,
-              selectedStructureId,
-              fxTime: t,
-              alpha: 0,
-            });
-          }
-        }
+        useColonyStore.getState().setFrozenFxTime(t);
+        renderNow(t);
       },
-      state: () => {
-        return serialize(sim);
-      },
+      state: () => serialize(useColonyStore.getState().sim),
     };
-  }, [
-    captureReady,
-    loadDemoScene,
-    tick,
-    setSpeed,
-    setFrozenFxTime,
-    sim,
-    fx,
-    camera,
-    hoverTile,
-    selectedBuild,
-    fxTime,
-    frozenFxTime,
-  ]);
+  }, []);
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-[#0a0d14]">

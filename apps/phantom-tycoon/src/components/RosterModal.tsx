@@ -23,7 +23,7 @@ export function RosterModal({
   const { guests, staff } = sim.world;
 
   return (
-    <div className="fixed left-3 top-16 bottom-28 z-30 w-[430px] bg-[#0f1420]/85 backdrop-blur-md border border-amber-200/15 shadow-2xl flex flex-col">
+    <div className="fixed left-3 top-16 bottom-3 z-30 w-[430px] bg-[#0f1420]/85 backdrop-blur-md border border-amber-200/15 shadow-2xl flex flex-col">
       {/* Header with Tabs */}
       <div className="flex items-center justify-between border-b border-white/10 px-3 py-2">
         <div className="flex gap-1">
@@ -103,7 +103,7 @@ export function RosterModal({
                     />
                   </div>
                   <span className="font-mono tabular-nums text-xs text-amber-200/70 w-10 text-right">
-                    {s.stamina}%
+                    {Math.round(s.stamina)}%
                   </span>
                 </div>
 
@@ -168,7 +168,7 @@ export function RosterModal({
                     />
                   </div>
                   <span className="font-mono tabular-nums text-xs text-amber-200/70 w-10 text-right">
-                    {g.mood}
+                    {Math.round(g.mood)}
                   </span>
                 </div>
 

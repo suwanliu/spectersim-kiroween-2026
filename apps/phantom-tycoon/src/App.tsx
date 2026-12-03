@@ -43,8 +43,24 @@ export function App() {
       
       setScene: async (id: string) => {
         store.loadDemoScene(id as 'title' | 'grounds' | 'roster' | 'pnl');
-        // Wait for render
-        await new Promise((r) => setTimeout(r, 100));
+        // Wait for two RAF frames
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        // Force canvas resize if on play screen
+        if (store.screen === 'play' && canvasRef.current) {
+          canvasRef.current.width = window.innerWidth;
+          canvasRef.current.height = window.innerHeight;
+          renderTycoon({
+            canvas: canvasRef.current,
+            sim: store.sim,
+            fx: store.fx,
+            camera: store.camera,
+            hoverTile: store.hoverTile,
+            selectedAttraction: store.selectedAttraction,
+            selectedEntity: store.selectedEntity,
+            fxTime: store.frozenFxTime ?? store.fxTime,
+            alpha: 1,
+          });
+        }
       },
       
       advance: (ticks: number) => {
@@ -194,6 +210,15 @@ export function App() {
     };
   }, [store.screen, store.selectedEntity]);
 
+  // Canvas resize
+  useEffect(() => {
+    if (store.screen !== 'play' || !canvasRef.current) return;
+
+    const canvas = canvasRef.current;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }, [store.screen]);
+
   // Render loop
   useEffect(() => {
     if (store.screen !== 'play' || !canvasRef.current) return;
@@ -262,11 +287,14 @@ export function App() {
         onToggleMute={() => store.toggleMute()}
       />
 
-      <BuildBar
-        gold={gold}
-        selectedAttraction={store.selectedAttraction}
-        onSelectAttraction={(type) => store.selectAttraction(type)}
-      />
+      {/* Build Bar - only render when roster and P&L are closed */}
+      {!store.rosterOpen && !store.pnlOpen && (
+        <BuildBar
+          gold={gold}
+          selectedAttraction={store.selectedAttraction}
+          onSelectAttraction={(type) => store.selectAttraction(type)}
+        />
+      )}
 
       {store.rosterOpen && (
         <RosterModal

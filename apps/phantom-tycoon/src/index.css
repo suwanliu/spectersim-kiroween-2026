@@ -3,9 +3,7 @@
  * Traced to design-system.md (Candlelit Gothic Instrument — Victorian Profit / Opulence)
  */
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
 @layer base {
   /* System fonts for display (serif) */
@@ -13,7 +11,11 @@
     font-family: Georgia, "Palatino Linotype", serif;
   }
 
-  /* Base styles */
+  /* Tabular numbers for all monospace text */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
   * {
     box-sizing: border-box;
   }
@@ -36,21 +38,6 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Tabular numbers for all monospace text */
-  .font-mono {
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Remove default button styles */
-  button {
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    font: inherit;
-    outline: inherit;
-  }
-
   /* Scrollbar styling for modals */
   ::-webkit-scrollbar {
     width: 8px;
@@ -67,19 +54,5 @@
 
   ::-webkit-scrollbar-thumb:hover {
     background: rgba(245, 166, 35, 0.5);
-  }
-}
-
-@layer utilities {
-  /* Prevent text selection on UI elements */
-  .select-none {
-    user-select: none;
-  }
-
-  /* Ensure no text clipping */
-  .no-wrap {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: clip;
   }
 }

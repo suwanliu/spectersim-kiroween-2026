@@ -35,7 +35,8 @@ const MIME_TYPES = {
 function createStaticServer(distPath) {
   return createServer(async (req, res) => {
     try {
-      let filePath = join(distPath, req.url === '/' ? 'index.html' : req.url);
+      const urlPath = (req.url || '/').split('?')[0];
+      let filePath = join(distPath, urlPath === '/' ? 'index.html' : urlPath);
       
       // Security: prevent directory traversal
       if (!filePath.startsWith(distPath)) {

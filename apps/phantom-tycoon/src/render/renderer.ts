@@ -147,18 +147,18 @@ function renderTerrainLayer(ctx: CanvasRenderingContext2D, sim: TycoonState): vo
       const tileVariation = ((x * 7919 + y * 6547) % 100) / 100;
       
       if (tile === 'moss') {
-        // Dark estate turf with subtle green
-        const hue = 120 + tileVariation * 20 - 10;
-        const lightness = 8 + tileVariation * 3;
-        ctx.fillStyle = `hsl(${hue}, 15%, ${lightness}%)`;
+        // Brighter estate turf with subtle green (was too dark at #0d1118)
+        const hue = 150 + tileVariation * 15 - 7;
+        const lightness = 12 + tileVariation * 4; // Brighter base
+        ctx.fillStyle = `hsl(${hue}, 18%, ${lightness}%)`;
         ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
       } else if (tile === 'cobble') {
-        // Cobblestone plaza
-        ctx.fillStyle = '#1a1f2e';
+        // Cobblestone plaza (brighter with better contrast)
+        ctx.fillStyle = '#252d3f';
         ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
         
-        // Cobble stones (2×2 grid per tile)
-        ctx.fillStyle = '#252a3a';
+        // Cobble stones (2×2 grid per tile) with warmer stone joints
+        ctx.fillStyle = '#333d4f';
         for (let cy = 0; cy < 2; cy++) {
           for (let cx = 0; cx < 2; cx++) {
             const stoneX = px + cx * 16 + 2;
@@ -166,21 +166,32 @@ function renderTerrainLayer(ctx: CanvasRenderingContext2D, sim: TycoonState): vo
             ctx.fillRect(stoneX, stoneY, 12, 12);
           }
         }
+        
+        // Warm stone joints
+        ctx.strokeStyle = 'rgba(139, 105, 70, 0.3)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(px, py, TILE_SIZE, TILE_SIZE);
       } else if (tile === 'path') {
-        // Promenade path (styled by pathTier)
+        // Promenade path (styled by pathTier) — BRIGHTER
         const tier = sim.world.pathTier;
         if (tier === 'dirt') {
-          ctx.fillStyle = '#2a2520';
+          ctx.fillStyle = '#3a322a';
         } else if (tier === 'cobble') {
-          ctx.fillStyle = '#3a3540';
+          ctx.fillStyle = '#3f4552';
         } else {
-          // lantern tier
-          ctx.fillStyle = '#3a3540';
+          // lantern tier with golden highlights
+          ctx.fillStyle = '#3f4552';
+          
+          // Golden accents on lantern paths
+          if ((x + y) % 5 === 0) {
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.08)';
+            ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+          }
         }
         ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
       } else if (tile === 'plot') {
-        // Buildable plot (darker turf)
-        ctx.fillStyle = '#0d1118';
+        // Buildable plot (darker turf but still visible)
+        ctx.fillStyle = '#0f1420';
         ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
       } else if (tile === 'fog') {
         // Perimeter fog
@@ -188,20 +199,20 @@ function renderTerrainLayer(ctx: CanvasRenderingContext2D, sim: TycoonState): vo
         ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
       }
       
-      // Subtle grain noise
+      // Subtle grain noise (more visible)
       if (tileVariation > 0.5) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.015)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.025)';
         ctx.fillRect(px + (tileVariation * 10), py + (tileVariation * 8), 2, 2);
       }
     }
   }
   
-  // Wrought-iron perimeter fence
-  ctx.strokeStyle = '#1a1f2e';
-  ctx.lineWidth = 2;
+  // Wrought-iron perimeter fence (brighter, more visible)
+  ctx.strokeStyle = '#2a3345';
+  ctx.lineWidth = 3;
   ctx.strokeRect(TILE_SIZE, TILE_SIZE, (grid.w - 2) * TILE_SIZE, (grid.h - 2) * TILE_SIZE);
   
-  // Corner posts
+  // Corner posts (ornate Victorian)
   const corners = [
     { x: 1, y: 1 },
     { x: grid.w - 2, y: 1 },
@@ -209,15 +220,20 @@ function renderTerrainLayer(ctx: CanvasRenderingContext2D, sim: TycoonState): vo
     { x: grid.w - 2, y: grid.h - 2 },
   ];
   
-  ctx.fillStyle = '#252a3a';
+  ctx.fillStyle = '#3a4555';
   for (const corner of corners) {
     const px = corner.x * TILE_SIZE;
     const py = corner.y * TILE_SIZE;
-    ctx.fillRect(px - 3, py - 3, 6, 6);
+    ctx.fillRect(px - 4, py - 4, 8, 8);
+    
+    // Golden finial on each post
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(px - 2, py - 6, 4, 2);
+    ctx.fillStyle = '#3a4555';
   }
   
-  // Grid lines
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+  // Grid lines (brighter)
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
   ctx.lineWidth = 1;
   
   for (let x = 0; x <= grid.w; x++) {
@@ -237,7 +253,7 @@ function renderTerrainLayer(ctx: CanvasRenderingContext2D, sim: TycoonState): vo
 
 function renderPlotOverlays(ctx: CanvasRenderingContext2D, sim: TycoonState, hoverTile: Pt | null, selectedAttraction: string | null, fxTime: number): void {
   // 8 buildable plot slots with pulsing gilded gold borders
-  const pulse = 0.4 + Math.sin(fxTime * 2) * 0.2;
+  const pulse = 0.5 + Math.sin(fxTime * 2) * 0.25;
   
   for (const plot of sim.world.plots) {
     const px = plot.x * TILE_SIZE;
@@ -258,19 +274,19 @@ function renderPlotOverlays(ctx: CanvasRenderingContext2D, sim: TycoonState, hov
       }
     }
     
-    // Empty plot: gilded gold dashed border with corner brackets
+    // Empty plot: BRIGHT gilded gold dashed border with corner brackets
     if (plot.structureId === null) {
-      ctx.strokeStyle = `rgba(251, 191, 36, ${pulse})`;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = `rgba(251, 191, 36, ${pulse + 0.3})`;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 5]);
       ctx.strokeRect(px + 2, py + 2, pw - 4, ph - 4);
       ctx.setLineDash([]);
       
-      // Ornate corner brackets
-      ctx.strokeStyle = `rgba(251, 191, 36, ${pulse + 0.2})`;
-      ctx.lineWidth = 3;
+      // Ornate corner brackets (BRIGHTER)
+      ctx.strokeStyle = `rgba(251, 191, 36, ${pulse + 0.4})`;
+      ctx.lineWidth = 4;
       
-      const bracketLen = 12;
+      const bracketLen = 14;
       // Top-left
       ctx.beginPath();
       ctx.moveTo(px, py + bracketLen);
@@ -299,13 +315,24 @@ function renderPlotOverlays(ctx: CanvasRenderingContext2D, sim: TycoonState, hov
       ctx.lineTo(px + pw, py + ph - bracketLen);
       ctx.stroke();
       
-      // Engraved label
-      ctx.fillStyle = 'rgba(251, 191, 36, 0.6)';
-      ctx.font = '10px Georgia, serif';
+      // BRIGHT engraved label with golden text
+      ctx.fillStyle = `rgba(251, 191, 36, ${pulse + 0.5})`;
+      ctx.font = 'bold 11px Georgia, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(plot.label, px + pw / 2, py + ph / 2 - 6);
-      ctx.fillText('BUILD HERE', px + pw / 2, py + ph / 2 + 6);
+      
+      // Dark text background for contrast
+      ctx.save();
+      ctx.fillStyle = 'rgba(10, 13, 20, 0.7)';
+      ctx.fillRect(px + pw / 2 - 40, py + ph / 2 - 12, 80, 24);
+      ctx.restore();
+      
+      ctx.fillStyle = `rgba(251, 191, 36, ${pulse + 0.6})`;
+      ctx.fillText(plot.label, px + pw / 2, py + ph / 2 - 4);
+      
+      ctx.font = 'bold 9px monospace';
+      ctx.fillStyle = `rgba(245, 166, 35, ${pulse + 0.5})`;
+      ctx.fillText('BUILD HERE', px + pw / 2, py + ph / 2 + 8);
     }
   }
 }
@@ -353,33 +380,42 @@ function renderShadowLayer(ctx: CanvasRenderingContext2D, sim: TycoonState, alph
 // ─── Layer 3: Structures ─────────────────────────────────────────────────────
 
 function renderStructureLayer(ctx: CanvasRenderingContext2D, sim: TycoonState, fxTime: number): void {
-  // Manor Gate
+  // Manor Gate (BRIGHTER, more dramatic)
   const gx = sim.world.gatePos.x * TILE_SIZE;
   const gy = sim.world.gatePos.y * TILE_SIZE;
   
-  // Twin stone pillars
-  ctx.fillStyle = '#2a3040';
+  // Twin stone pillars (brighter Victorian stone)
+  ctx.fillStyle = '#3a4555';
   ctx.fillRect(gx - 8, gy, 10, 40);
   ctx.fillRect(gx + 32, gy, 10, 40);
   
-  // Wrought-iron archway
-  ctx.strokeStyle = '#1a1f2e';
-  ctx.lineWidth = 3;
+  // Pillar detail lines
+  ctx.strokeStyle = '#525f75';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(gx - 8, gy, 10, 40);
+  ctx.strokeRect(gx + 32, gy, 10, 40);
+  
+  // Wrought-iron archway (more visible)
+  ctx.strokeStyle = '#2a3345';
+  ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.arc(gx + 17, gy + 10, 20, Math.PI, 0);
   ctx.stroke();
   
-  // Warm flickering gaslamps on pillars
-  const lampFlicker = 0.8 + Math.sin(fxTime * 8) * 0.2;
+  // Warm flickering gaslamps on pillars (BRIGHTER)
+  const lampFlicker = 0.85 + Math.sin(fxTime * 8) * 0.15;
   ctx.fillStyle = `rgba(245, 166, 35, ${lampFlicker})`;
+  ctx.shadowColor = `rgba(245, 166, 35, ${lampFlicker * 0.6})`;
+  ctx.shadowBlur = 10;
   ctx.beginPath();
-  ctx.arc(gx - 3, gy + 15, 4, 0, Math.PI * 2);
+  ctx.arc(gx - 3, gy + 15, 5, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(gx + 37, gy + 15, 4, 0, Math.PI * 2);
+  ctx.arc(gx + 37, gy + 15, 5, 0, Math.PI * 2);
   ctx.fill();
+  ctx.shadowBlur = 0;
   
-  // Render attractions
+  // Render attractions (BRIGHTER, MORE DISTINCT)
   for (const attraction of sim.world.attractions) {
     const ax = attraction.fp.x * TILE_SIZE;
     const ay = attraction.fp.y * TILE_SIZE;
@@ -389,16 +425,21 @@ function renderStructureLayer(ctx: CanvasRenderingContext2D, sim: TycoonState, f
     const def = getAttractionDef(attraction.type);
     
     if (attraction.type === 'haunted_crypt') {
-      // Gothic stone mausoleum
-      ctx.fillStyle = '#1f2535';
+      // Gothic stone mausoleum (BRIGHTER STONE)
+      ctx.fillStyle = '#2a3545';
       ctx.fillRect(ax + 10, ay + 20, aw - 20, ah - 20);
       
+      // Stone detail lines
+      ctx.strokeStyle = '#3a4555';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(ax + 10, ay + 20, aw - 20, ah - 20);
+      
       // Iron portcullis door
-      ctx.fillStyle = '#0d1016';
+      ctx.fillStyle = '#12151f';
       ctx.fillRect(ax + aw / 2 - 12, ay + ah - 25, 24, 25);
       
       // Pitched roof
-      ctx.fillStyle = '#151a28';
+      ctx.fillStyle = '#1a2030';
       ctx.beginPath();
       ctx.moveTo(ax + aw / 2, ay + 5);
       ctx.lineTo(ax + 8, ay + 22);
@@ -407,23 +448,31 @@ function renderStructureLayer(ctx: CanvasRenderingContext2D, sim: TycoonState, f
       ctx.fill();
       
       // Gargoyle roof finials
-      ctx.fillStyle = '#252a3a';
+      ctx.fillStyle = '#3a4555';
       ctx.fillRect(ax + 15, ay + 18, 6, 8);
       ctx.fillRect(ax + aw - 21, ay + 18, 6, 8);
       
-      // Glowing emerald tomb mist
-      const mistPulse = 0.5 + Math.sin(fxTime * 3) * 0.2;
+      // Glowing emerald tomb mist (BRIGHTER)
+      const mistPulse = 0.65 + Math.sin(fxTime * 3) * 0.25;
       ctx.fillStyle = `rgba(52, 211, 153, ${mistPulse})`;
+      ctx.shadowColor = `rgba(52, 211, 153, ${mistPulse * 0.7})`;
+      ctx.shadowBlur = 15;
       ctx.beginPath();
-      ctx.arc(ax + aw / 2, ay + ah - 15, 8, 0, Math.PI * 2);
+      ctx.arc(ax + aw / 2, ay + ah - 15, 10, 0, Math.PI * 2);
       ctx.fill();
+      ctx.shadowBlur = 0;
     } else if (attraction.type === 'potion_parlour') {
-      // Victorian bay-window apothecary
-      ctx.fillStyle = '#252040';
+      // Victorian bay-window apothecary (BRIGHTER)
+      ctx.fillStyle = '#2f2a50';
       ctx.fillRect(ax + 8, ay + 25, aw - 16, ah - 25);
       
+      // Facade detail
+      ctx.strokeStyle = '#3f3560';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(ax + 8, ay + 25, aw - 16, ah - 25);
+      
       // Pitched shingle roof
-      ctx.fillStyle = '#1a1530';
+      ctx.fillStyle = '#1f1a40';
       ctx.beginPath();
       ctx.moveTo(ax + aw / 2, ay + 8);
       ctx.lineTo(ax + 5, ay + 27);
@@ -431,105 +480,130 @@ function renderStructureLayer(ctx: CanvasRenderingContext2D, sim: TycoonState, f
       ctx.closePath();
       ctx.fill();
       
-      // Bay windows with glowing cauldron colors
-      const cauldronGlow = 0.6 + Math.sin(fxTime * 4) * 0.3;
+      // Bay windows with glowing cauldron colors (BRIGHTER)
+      const cauldronGlow = 0.75 + Math.sin(fxTime * 4) * 0.25;
       ctx.fillStyle = `rgba(232, 121, 249, ${cauldronGlow})`; // magenta
+      ctx.shadowColor = `rgba(232, 121, 249, ${cauldronGlow * 0.6})`;
+      ctx.shadowBlur = 12;
       ctx.fillRect(ax + 15, ay + 35, 12, 15);
       
       ctx.fillStyle = `rgba(52, 211, 153, ${cauldronGlow})`; // emerald
+      ctx.shadowColor = `rgba(52, 211, 153, ${cauldronGlow * 0.6})`;
+      ctx.shadowBlur = 12;
       ctx.fillRect(ax + aw - 27, ay + 35, 12, 15);
+      ctx.shadowBlur = 0;
       
       // Chimney with puff
-      ctx.fillStyle = '#1a1530';
+      ctx.fillStyle = '#1f1a40';
       ctx.fillRect(ax + aw - 18, ay + 12, 8, 15);
       
-      ctx.fillStyle = `rgba(200, 200, 200, ${0.3 + Math.sin(fxTime * 2) * 0.2})`;
+      ctx.fillStyle = `rgba(220, 220, 220, ${0.4 + Math.sin(fxTime * 2) * 0.2})`;
       ctx.beginPath();
-      ctx.arc(ax + aw - 14, ay + 8, 6, 0, Math.PI * 2);
+      ctx.arc(ax + aw - 14, ay + 8, 7, 0, Math.PI * 2);
       ctx.fill();
     } else if (attraction.type === 'clockwork_seance') {
-      // Ornate brass-domed observatory
-      ctx.fillStyle = '#2a2520';
+      // Ornate brass-domed observatory (BRIGHTER)
+      ctx.fillStyle = '#352f28';
       ctx.fillRect(ax + 12, ay + 30, aw - 24, ah - 30);
       
-      // Brass dome
-      ctx.fillStyle = '#8b6914';
+      // Brass dome (BRIGHTER GOLD)
+      ctx.fillStyle = '#b8860b';
       ctx.beginPath();
       ctx.arc(ax + aw / 2, ay + 25, aw / 2 - 10, Math.PI, 0);
       ctx.closePath();
       ctx.fill();
       
-      // Rotating golden gear cogwheels
+      // Dome highlight
+      ctx.fillStyle = '#d4af37';
+      ctx.beginPath();
+      ctx.arc(ax + aw / 2, ay + 25, aw / 2 - 14, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      
+      // Rotating golden gear cogwheels (BRIGHTER)
       const gearAngle = fxTime * 1.5;
       ctx.save();
       ctx.translate(ax + aw / 2, ay + 20);
       ctx.rotate(gearAngle);
       ctx.strokeStyle = '#fbbf24';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 3;
       ctx.beginPath();
       for (let i = 0; i < 8; i++) {
         const angle = (i / 8) * Math.PI * 2;
-        const x = Math.cos(angle) * 10;
-        const y = Math.sin(angle) * 10;
+        const x = Math.cos(angle) * 12;
+        const y = Math.sin(angle) * 12;
         ctx.moveTo(0, 0);
         ctx.lineTo(x, y);
       }
       ctx.stroke();
       ctx.restore();
       
-      // Levitating violet-magenta spirit orb
+      // Levitating violet-magenta spirit orb (BRIGHTER)
       const orbY = ay + ah / 2 + Math.sin(fxTime * 3) * 5;
-      ctx.fillStyle = 'rgba(167, 139, 250, 0.8)';
+      ctx.fillStyle = 'rgba(167, 139, 250, 0.9)';
+      ctx.shadowColor = 'rgba(167, 139, 250, 0.7)';
+      ctx.shadowBlur = 15;
       ctx.beginPath();
-      ctx.arc(ax + aw / 2, orbY, 8, 0, Math.PI * 2);
+      ctx.arc(ax + aw / 2, orbY, 9, 0, Math.PI * 2);
       ctx.fill();
+      ctx.shadowBlur = 0;
     } else if (attraction.type === 'ghoul_bistro') {
-      // Striped crimson-and-obsidian awning
-      ctx.fillStyle = '#1a1420';
+      // Striped crimson-and-obsidian awning (BRIGHTER)
+      ctx.fillStyle = '#1f1a28';
       ctx.fillRect(ax + 10, ay + 10, aw - 20, 15);
       
-      ctx.fillStyle = '#7c2d2d';
+      ctx.fillStyle = '#a23d3d';
       for (let i = 0; i < 4; i++) {
         ctx.fillRect(ax + 10 + i * 20, ay + 10, 10, 15);
       }
       
-      // Victorian facade
-      ctx.fillStyle = '#2a2535';
+      // Victorian facade (BRIGHTER)
+      ctx.fillStyle = '#353045';
       ctx.fillRect(ax + 8, ay + 25, aw - 16, ah - 25);
       
-      // Warm amber gaslamp facade
-      const bistroGlow = 0.7 + Math.sin(fxTime * 5) * 0.2;
+      // Warm amber gaslamp facade (BRIGHTER)
+      const bistroGlow = 0.8 + Math.sin(fxTime * 5) * 0.2;
       ctx.fillStyle = `rgba(245, 166, 35, ${bistroGlow})`;
+      ctx.shadowColor = `rgba(245, 166, 35, ${bistroGlow * 0.6})`;
+      ctx.shadowBlur = 10;
       ctx.fillRect(ax + 15, ay + 35, 10, 12);
       ctx.fillRect(ax + aw - 25, ay + 35, 10, 12);
+      ctx.shadowBlur = 0;
       
-      // Glowing dining windows
-      ctx.fillStyle = `rgba(255, 220, 150, ${bistroGlow})`;
+      // Glowing dining windows (BRIGHTER)
+      ctx.fillStyle = `rgba(255, 230, 170, ${bistroGlow})`;
+      ctx.shadowColor = `rgba(255, 230, 170, ${bistroGlow * 0.5})`;
+      ctx.shadowBlur = 12;
       ctx.fillRect(ax + aw / 2 - 8, ay + 40, 16, 20);
+      ctx.shadowBlur = 0;
       
       // Smoking chimney
-      ctx.fillStyle = '#1a1420';
+      ctx.fillStyle = '#1f1a28';
       ctx.fillRect(ax + aw - 15, ay + 15, 7, 12);
       
-      ctx.fillStyle = `rgba(180, 180, 180, ${0.4 + Math.sin(fxTime * 2.5) * 0.2})`;
+      ctx.fillStyle = `rgba(190, 190, 190, ${0.45 + Math.sin(fxTime * 2.5) * 0.2})`;
       ctx.beginPath();
-      ctx.arc(ax + aw - 11, ay + 10, 5, 0, Math.PI * 2);
+      ctx.arc(ax + aw - 11, ay + 10, 6, 0, Math.PI * 2);
       ctx.fill();
     }
     
-    // Floating name plate & queue count
+    // Floating name plate & queue count (BRIGHTER, more readable)
     if (attraction.queueIds.length > 0) {
-      ctx.fillStyle = 'rgba(15, 20, 32, 0.9)';
-      ctx.fillRect(ax + aw / 2 - 30, ay - 20, 60, 16);
+      ctx.fillStyle = 'rgba(15, 20, 32, 0.95)';
+      ctx.fillRect(ax + aw / 2 - 35, ay - 22, 70, 18);
+      
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(ax + aw / 2 - 35, ay - 22, 70, 18);
       
       ctx.fillStyle = '#fbbf24';
-      ctx.font = '10px Georgia, serif';
+      ctx.font = 'bold 11px Georgia, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`${def.name}`, ax + aw / 2, ay - 15);
+      ctx.fillText(`${def.name}`, ax + aw / 2, ay - 16);
       
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '8px monospace';
+      ctx.font = 'bold 8px monospace';
       ctx.fillText(`Queue: ${attraction.queueIds.length}`, ax + aw / 2, ay - 7);
     }
   }
@@ -542,7 +616,7 @@ function lerpPos(prev: number, next: number, alpha: number): number {
 }
 
 function renderActorLayer(ctx: CanvasRenderingContext2D, sim: TycoonState, selectedEntity: { kind: 'guest' | 'staff' | 'attraction'; id: number } | null, fxTime: number, alpha: number): void {
-  // Guests
+  // Guests (BRIGHTER, more visible)
   for (const guest of sim.world.guests) {
     const x = lerpPos(guest.prevPos.x, guest.pos.x, alpha) * TILE_SIZE + TILE_SIZE / 2;
     const y = lerpPos(guest.prevPos.y, guest.pos.y, alpha) * TILE_SIZE + TILE_SIZE / 2;
@@ -551,43 +625,62 @@ function renderActorLayer(ctx: CanvasRenderingContext2D, sim: TycoonState, selec
     const bob = guest.state === 'walking' ? Math.sin(fxTime * 8) * 1.5 : 0;
     const finalY = y + bob;
     
-    // Victorian guest silhouette (top-hat / bonnet & cloak)
-    ctx.fillStyle = guest.color;
+    // Victorian guest silhouette (top-hat / bonnet & cloak) — BRIGHTER
+    // Use brighter colors for better visibility
+    const brightColor = guest.color.replace(/#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i, (_, r, g, b) => {
+      const rInt = Math.min(255, parseInt(r, 16) + 40);
+      const gInt = Math.min(255, parseInt(g, 16) + 40);
+      const bInt = Math.min(255, parseInt(b, 16) + 40);
+      return `rgb(${rInt}, ${gInt}, ${bInt})`;
+    });
+    
+    ctx.fillStyle = brightColor;
     
     // Cloak body
     ctx.beginPath();
-    ctx.arc(x, finalY, 8, 0, Math.PI * 2);
+    ctx.arc(x, finalY, 9, 0, Math.PI * 2);
     ctx.fill();
     
-    // Top-hat / bonnet
-    ctx.fillRect(x - 5, finalY - 12, 10, 4);
-    ctx.fillRect(x - 3, finalY - 16, 6, 4);
+    // Dark outline for contrast
+    ctx.strokeStyle = '#0a0d14';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(x, finalY, 9, 0, Math.PI * 2);
+    ctx.stroke();
     
-    // VIP halo & crown
+    // Top-hat / bonnet
+    ctx.fillStyle = brightColor;
+    ctx.fillRect(x - 6, finalY - 14, 12, 5);
+    ctx.fillRect(x - 4, finalY - 18, 8, 5);
+    
+    // VIP halo & crown (BRIGHTER)
     if (guest.vip) {
-      ctx.strokeStyle = 'rgba(232, 121, 249, 0.6)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(232, 121, 249, 0.8)';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(x, finalY, 12, 0, Math.PI * 2);
+      ctx.arc(x, finalY, 14, 0, Math.PI * 2);
       ctx.stroke();
       
-      // Tiny golden crown
+      // Bright golden crown
       ctx.fillStyle = '#fbbf24';
-      ctx.fillRect(x - 4, finalY - 20, 8, 3);
-      ctx.fillRect(x - 2, finalY - 23, 4, 3);
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 6;
+      ctx.fillRect(x - 5, finalY - 23, 10, 4);
+      ctx.fillRect(x - 3, finalY - 27, 6, 4);
+      ctx.shadowBlur = 0;
     }
     
     // Selection ring
     if (selectedEntity?.kind === 'guest' && selectedEntity.id === guest.id) {
       ctx.strokeStyle = '#fbbf24';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(x, finalY, 14, 0, Math.PI * 2);
+      ctx.arc(x, finalY, 16, 0, Math.PI * 2);
       ctx.stroke();
     }
   }
   
-  // Staff
+  // Staff (BRIGHTER, more visible)
   for (const staff of sim.world.staff) {
     const x = lerpPos(staff.prevPos.x, staff.pos.x, alpha) * TILE_SIZE + TILE_SIZE / 2;
     const y = lerpPos(staff.prevPos.y, staff.pos.y, alpha) * TILE_SIZE + TILE_SIZE / 2;
@@ -596,37 +689,59 @@ function renderActorLayer(ctx: CanvasRenderingContext2D, sim: TycoonState, selec
     const bob = staff.state === 'walking' ? Math.sin(fxTime * 8) * 1.5 : 0;
     const finalY = y + bob;
     
-    // Staff silhouette with role badge
-    ctx.fillStyle = staff.color;
+    // Staff silhouette with role badge — BRIGHTER
+    const brightColor = staff.color.replace(/#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i, (_, r, g, b) => {
+      const rInt = Math.min(255, parseInt(r, 16) + 40);
+      const gInt = Math.min(255, parseInt(g, 16) + 40);
+      const bInt = Math.min(255, parseInt(b, 16) + 40);
+      return `rgb(${rInt}, ${gInt}, ${bInt})`;
+    });
+    
+    ctx.fillStyle = brightColor;
     ctx.beginPath();
-    ctx.arc(x, finalY, 8, 0, Math.PI * 2);
+    ctx.arc(x, finalY, 9, 0, Math.PI * 2);
     ctx.fill();
     
-    // Role badge
-    ctx.fillStyle = '#0f1420';
-    ctx.fillRect(x - 6, finalY - 3, 12, 6);
+    // Dark outline for contrast
+    ctx.strokeStyle = '#0a0d14';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(x, finalY, 9, 0, Math.PI * 2);
+    ctx.stroke();
+    
+    // Role badge (brighter, more readable)
+    ctx.fillStyle = 'rgba(15, 20, 32, 0.95)';
+    ctx.fillRect(x - 7, finalY - 4, 14, 8);
+    
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x - 7, finalY - 4, 14, 8);
     
     ctx.fillStyle = '#fbbf24';
-    ctx.font = '6px monospace';
+    ctx.font = 'bold 7px monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const initial = staff.role.charAt(0);
     ctx.fillText(initial, x, finalY);
     
-    // Name tag
-    ctx.fillStyle = 'rgba(15, 20, 32, 0.85)';
-    ctx.fillRect(x - 20, finalY - 25, 40, 12);
+    // Name tag (brighter, more readable)
+    ctx.fillStyle = 'rgba(15, 20, 32, 0.95)';
+    ctx.fillRect(x - 24, finalY - 28, 48, 14);
     
-    ctx.fillStyle = '#e5e7eb';
-    ctx.font = '8px monospace';
-    ctx.fillText(staff.name.split(' ')[0] ?? 'Staff', x, finalY - 19);
+    ctx.strokeStyle = 'rgba(245, 166, 35, 0.4)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x - 24, finalY - 28, 48, 14);
+    
+    ctx.fillStyle = '#f5a623';
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText(staff.name.split(' ')[0] ?? 'Staff', x, finalY - 21);
     
     // Selection ring
     if (selectedEntity?.kind === 'staff' && selectedEntity.id === staff.id) {
       ctx.strokeStyle = '#fbbf24';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(x, finalY, 14, 0, Math.PI * 2);
+      ctx.arc(x, finalY, 16, 0, Math.PI * 2);
       ctx.stroke();
     }
   }
