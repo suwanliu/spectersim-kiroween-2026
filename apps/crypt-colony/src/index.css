@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply overflow-hidden select-none;
+  margin: 0;
+  background-color: #0a0d14;
+  color: #e7e2d6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: Georgia, "Palatino Linotype", serif;
+  letter-spacing: 0.05em;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
