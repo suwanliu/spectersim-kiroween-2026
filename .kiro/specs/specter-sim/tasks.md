@@ -32,4 +32,4 @@
 - [x] Record & assemble `< 3 min` YouTube demo video (Playwright capture + ffmpeg + clean voiceover/captions, zero copyrighted music).
 - [x] Write English Devpost submission description + detailed Kiro usage write-up.
 - [x] Publish public English blog post on Dev.to mentioning `"Kiroween 2026 hackathon"` for Bonus Blog Prize (2,000 Kiro credits).
-- [ ] Final pre-submit compliance check & submit on `kiroween.devpost.com` by `12-04 20:00 UTC` (2h buffer).
+- [x] Final pre-submit compliance check & submit on `kiroween.devpost.com` by `12-04 20:00 UTC` (2h buffer).

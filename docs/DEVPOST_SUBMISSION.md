@@ -3,6 +3,7 @@
 **Category:** Skeleton Crew · Kiroween 2026
 
 **Live demo:** https://suwanliu.github.io/spectersim-kiroween-2026/
+**Demo video:** https://youtu.be/7LVECJJcm7g
 **Source (MIT, `.kiro/` committed):** https://github.com/suwanliu/spectersim-kiroween-2026
 **Technical Blog Post (Dev.to):** https://dev.to/suwanliu/building-two-gothic-simulation-games-on-one-zero-dependency-skeleton-with-kiro-kiroween-2026-2alb
 

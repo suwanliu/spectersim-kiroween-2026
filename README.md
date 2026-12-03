@@ -9,7 +9,9 @@
 
 ## 🎮 Live Demos
 
-**Portal:** [https://suwanliu.github.io/spectersim-kiroween-2026/](https://suwanliu.github.io/spectersim-kiroween-2026/)
+**Portal:** [https://suwanliu.github.io/spectersim-kiroween-2026/](https://suwanliu.github.io/spectersim-kiroween-2026/)  
+**Demo Video (< 3 min):** [https://youtu.be/7LVECJJcm7g](https://youtu.be/7LVECJJcm7g)  
+**Dev.to Technical Blog:** [Building Two Gothic Simulation Games on One Zero-Dependency Skeleton with Kiro](https://dev.to/suwanliu/building-two-gothic-simulation-games-on-one-zero-dependency-skeleton-with-kiro-kiroween-2026-2alb)
 
 - **Crypt Colony:** [Play](https://suwanliu.github.io/spectersim-kiroween-2026/crypt-colony/) · [Demo Showcase](https://suwanliu.github.io/spectersim-kiroween-2026/crypt-colony/?demo=1)
 - **Phantom Tycoon:** [Play](https://suwanliu.github.io/spectersim-kiroween-2026/phantom-tycoon/) · [Demo Showcase](https://suwanliu.github.io/spectersim-kiroween-2026/phantom-tycoon/?demo=1)
