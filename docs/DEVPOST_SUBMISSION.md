@@ -4,6 +4,7 @@
 
 **Live demo:** https://suwanliu.github.io/spectersim-kiroween-2026/
 **Source (MIT, `.kiro/` committed):** https://github.com/suwanliu/spectersim-kiroween-2026
+**Technical Blog Post (Dev.to):** https://dev.to/suwanliu/building-two-gothic-simulation-games-on-one-zero-dependency-skeleton-with-kiro-kiroween-2026-2alb
 
 ---
 

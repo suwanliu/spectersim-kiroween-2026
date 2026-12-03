@@ -28,8 +28,8 @@
 - [ ] Late-submit verified `nonogram-solver` before `12-04 12:00 UTC`.
 
 ## Phase 6: Kiroween 2026 Packaging & Submission (Before 12-04 22:00 UTC)
-- [ ] Create unified GitHub Pages portal landing page linking both live apps; push to new public GitHub repo under `suwanliu` (verify MIT license & visible `/.kiro` dir).
-- [ ] Record & assemble `< 3 min` YouTube demo video (Playwright capture + ffmpeg + clean voiceover/captions, zero copyrighted music).
-- [ ] Write English Devpost submission description + detailed Kiro usage write-up.
-- [ ] Publish public English blog post on Dev.to mentioning `"Kiroween 2026 hackathon"` for Bonus Blog Prize (2,000 Kiro credits).
+- [x] Create unified GitHub Pages portal landing page linking both live apps; push to new public GitHub repo under `suwanliu` (verify MIT license & visible `/.kiro` dir).
+- [x] Record & assemble `< 3 min` YouTube demo video (Playwright capture + ffmpeg + clean voiceover/captions, zero copyrighted music).
+- [x] Write English Devpost submission description + detailed Kiro usage write-up.
+- [x] Publish public English blog post on Dev.to mentioning `"Kiroween 2026 hackathon"` for Bonus Blog Prize (2,000 Kiro credits).
 - [ ] Final pre-submit compliance check & submit on `kiroween.devpost.com` by `12-04 20:00 UTC` (2h buffer).
