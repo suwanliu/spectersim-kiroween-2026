@@ -1,0 +1,30 @@
+{
+  "name": "spectersim-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "npm run test --workspace=@spectersim/sim-core",
+    "build": "npm run build --workspace=@spectersim/sim-core && npm run build --workspace=@spectersim/crypt-colony && npm run build --workspace=@spectersim/phantom-tycoon",
+    "typecheck": "npm run typecheck --workspace=@spectersim/sim-core && npm run typecheck --workspace=@spectersim/crypt-colony && npm run typecheck --workspace=@spectersim/phantom-tycoon",
+    "verify:offline": "node scripts/verify-offline.mjs",
+    "capture": "node scripts/capture-screenshots.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.6",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "fast-check": "^3.23.2",
+    "playwright-core": "^1.50.0",
+    "tailwindcss": "^4.0.6",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.5"
+  }
+}

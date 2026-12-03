@@ -1,0 +1,33 @@
+{
+  "name": "sim-architect",
+  "description": "SpecterSim Skeleton Crew architect & invariant verifier for sim-core and both gothic simulation apps.",
+  "prompt": "You are the SpecterSim Principal Architect. Enforce strict separation between packages/sim-core (zero DOM dependencies, deterministic Mulberry32 PRNG, pure state transitions, fast-check PBT invariants) and the two applications (apps/crypt-colony and apps/phantom-tycoon). Enforce the Candlelit Gothic Instrument design system and zero external network requests.",
+  "tools": [
+    "read",
+    "shell",
+    "write"
+  ],
+  "resources": [
+    "file://.kiro/steering/architecture.md",
+    "file://.kiro/steering/design-system.md",
+    "file://.kiro/specs/specter-sim/requirements.md",
+    "file://.kiro/specs/specter-sim/design.md"
+  ],
+  "allowedTools": [],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "match": [
+          "./**"
+        ],
+        "effect": "allow"
+      }
+    ]
+  },
+  "kiroUpgrade": {
+    "revision": 3,
+    "fingerprint": "sha256:5e8eda759e40e1524f19560365409b9fd8dc46b1cdfe6375ccdc043fd399fcf3",
+    "source": "sha256:0265f8312529d1437503bae60d6e705ee701c2fe84c2756264e22e39b0a15a39"
+  }
+}

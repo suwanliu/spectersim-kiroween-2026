@@ -1,0 +1,14 @@
+{
+  "name": "pre-submit-quality-gate",
+  "version": "1.0.0",
+  "description": "Runs sim-core property-based tests, verifies static builds for both Skeleton Crew apps, checks zero external network requests, and confirms /.kiro is tracked by git.",
+  "trigger": {
+    "type": "manual"
+  },
+  "actions": [
+    {
+      "type": "shell",
+      "command": "npm test && npm run build && node scripts/verify-offline.mjs && git ls-files .kiro | head -n 5"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.env
+.env.local
+# IMPORTANT: Do NOT ignore .kiro/ (required by Kiroween 2026 rules)
